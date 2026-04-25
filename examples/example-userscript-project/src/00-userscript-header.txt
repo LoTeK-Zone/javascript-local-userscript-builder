@@ -1,0 +1,10 @@
+// ==UserScript==
+// @name         Example Userscript Project
+// @namespace    LoTeKZone.ExampleUserscriptProject
+// @version      0.1.0
+// @description  Neutral demo userscript project for Local Userscript Builder.
+// @author       LoTeK
+// @match        https://example.com/*
+// @grant        none
+// @run-at       document-idle
+// ==/UserScript==

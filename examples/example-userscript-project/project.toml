@@ -1,0 +1,29 @@
+name = "Example Userscript Project"
+slug = "example-userscript-project"
+version = "0.1.0"
+date = "2026-04-25"
+output = "example-userscript-project-v0.1.0.txt"
+
+[build]
+source_dir = "src"
+output_dir = "dist"
+newline = "lf"
+insert_include_markers = true
+recursive = true
+
+files = [
+   "00-userscript-header.txt",
+   "01-wrapper-start.js",
+   "10-script-info.js",
+   "20-demo-banner.js",
+   "90-utils.js",
+   "99-wrapper-end.js"
+]
+
+[checks]
+require_userscript_header = true
+require_wrapper_start = true
+require_wrapper_end = true
+require_boot_call = true
+warn_unlisted_files = true
+warn_duplicate_names = true

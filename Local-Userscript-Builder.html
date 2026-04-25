@@ -1,0 +1,1576 @@
+<!-- ==================================================================================================
+File: JavaScript-Local-Userscript-Builder-v0.1.2.html
+Description: Local HTML browser tool for building one userscript from multiple source files.
+Author: Stephan Kühn (LoTeK)
+Mail: info@lotek-zone.com
+Web: https://lotek-zone.com/
+GitHub: https://github.com/LoTeK-Zone
+Repository: https://github.com/LoTeK-Zone/javascript-local-userscript-builder
+Version: v0.1.2
+Last Updated: 2026-04-25
+License: MIT
+================================================================================================== -->
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoTeK Local Userscript Builder v0.1.2</title>
+<style>
+:root {
+   --bg: #0f1117;
+   --panel: #161a23;
+   --panel-2: #1d2230;
+   --panel-3: #252b3a;
+   --text: #e8edf7;
+   --muted: #a8b1c2;
+   --soft: #7f8aa0;
+   --accent: #5fa2ff;
+   --accent-2: #2f7df6;
+   --danger: #ff6d6d;
+   --warn: #ffd166;
+   --ok: #7dffa1;
+   --border: rgba(255,255,255,0.12);
+   --border-strong: rgba(255,255,255,0.22);
+   --mono: Consolas, Monaco, "Courier New", monospace;
+   --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* {
+   box-sizing: border-box;
+}
+html,
+body {
+   margin: 0;
+   min-height: 100%;
+   background: var(--bg);
+   color: var(--text);
+   font-family: var(--sans);
+   font-size: 14px;
+}
+body {
+   padding: 18px;
+}
+button,
+input,
+textarea,
+select {
+   font: inherit;
+}
+button {
+   min-height: 34px;
+   border: 1px solid var(--border-strong);
+   border-radius: 8px;
+   background: rgba(95,162,255,0.16);
+   color: var(--text);
+   cursor: pointer;
+   padding: 7px 11px;
+}
+button:hover {
+   border-color: var(--accent);
+   background: rgba(95,162,255,0.24);
+}
+button:disabled {
+   cursor: not-allowed;
+   opacity: 0.45;
+}
+input[type="checkbox"] {
+   accent-color: var(--accent-2);
+}
+textarea {
+   width: 100%;
+   min-height: 360px;
+   resize: vertical;
+   border: 1px solid var(--border);
+   border-radius: 10px;
+   background: #0c0f15;
+   color: var(--text);
+   padding: 12px;
+   font-family: var(--mono);
+   font-size: 12px;
+   line-height: 1.45;
+   white-space: pre;
+   tab-size: 3;
+}
+.app {
+   width: min(1880px, 100%);
+   margin: 0 auto;
+}
+.header {
+   display: flex;
+   justify-content: space-between;
+   align-items: flex-start;
+   gap: 16px;
+   margin-bottom: 14px;
+}
+.title {
+   margin: 0;
+   font-size: 24px;
+   line-height: 1.15;
+}
+.subtitle {
+   margin-top: 6px;
+   color: var(--muted);
+   line-height: 1.35;
+}
+.version-box {
+   flex: 0 0 auto;
+   padding: 10px 12px;
+   border: 1px solid var(--border);
+   border-radius: 10px;
+   background: var(--panel);
+   color: var(--muted);
+   font-family: var(--mono);
+   font-size: 12px;
+   text-align: right;
+}
+.grid {
+   display: grid;
+   grid-template-columns: minmax(300px, 390px) minmax(520px, 1fr);
+   gap: 14px;
+   align-items: start;
+}
+.panel {
+   border: 1px solid var(--border);
+   border-radius: 12px;
+   background: var(--panel);
+   overflow: hidden;
+}
+.panel-header {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 10px;
+   padding: 12px 14px;
+   border-bottom: 1px solid var(--border);
+   background: rgba(255,255,255,0.035);
+}
+.panel-title {
+   font-weight: 700;
+}
+.panel-body {
+   padding: 14px;
+}
+.stack {
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+}
+.row {
+   display: flex;
+   gap: 8px;
+   align-items: center;
+   flex-wrap: wrap;
+}
+.row > button {
+   flex: 1 1 auto;
+}
+.note {
+   color: var(--muted);
+   font-size: 12px;
+   line-height: 1.45;
+}
+.status-line {
+   display: grid;
+   grid-template-columns: 100px 1fr;
+   gap: 8px;
+   font-size: 12px;
+   line-height: 1.35;
+}
+.status-key {
+   color: var(--soft);
+}
+.status-value {
+   color: var(--text);
+   overflow-wrap: anywhere;
+}
+.drop-zone {
+   border: 1px dashed rgba(95,162,255,0.55);
+   border-radius: 12px;
+   background: rgba(95,162,255,0.07);
+   color: var(--muted);
+   padding: 18px;
+   text-align: center;
+   line-height: 1.45;
+}
+.drop-zone.is-over {
+   border-color: var(--accent);
+   background: rgba(95,162,255,0.16);
+   color: var(--text);
+}
+.check-row {
+   display: flex;
+   align-items: center;
+   gap: 9px;
+   padding: 8px 9px;
+   border: 1px solid var(--border);
+   border-radius: 9px;
+   background: rgba(255,255,255,0.035);
+}
+.check-row span {
+   line-height: 1.35;
+}
+.main-right {
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+}
+.file-tools {
+   display: flex;
+   gap: 8px;
+   flex-wrap: wrap;
+}
+.file-tools button {
+   flex: 0 0 auto;
+}
+.table-wrap {
+   max-height: 430px;
+   overflow: auto;
+}
+table {
+   width: 100%;
+   border-collapse: collapse;
+   font-size: 12px;
+}
+th,
+td {
+   padding: 8px 9px;
+   border-bottom: 1px solid rgba(255,255,255,0.075);
+   text-align: left;
+   vertical-align: top;
+}
+th {
+   position: sticky;
+   top: 0;
+   background: #1b202b;
+   color: #dce6ff;
+   z-index: 1;
+   font-weight: 700;
+}
+tr:hover td {
+   background: rgba(95,162,255,0.08);
+}
+.mono {
+   font-family: var(--mono);
+}
+.path-cell {
+   max-width: 620px;
+   overflow-wrap: anywhere;
+}
+.badge {
+   display: inline-block;
+   padding: 2px 7px;
+   border-radius: 999px;
+   font-family: var(--mono);
+   font-size: 11px;
+   border: 1px solid var(--border);
+   color: var(--muted);
+}
+.badge.ok {
+   color: var(--ok);
+   border-color: rgba(125,255,161,0.35);
+   background: rgba(125,255,161,0.08);
+}
+.badge.warn {
+   color: var(--warn);
+   border-color: rgba(255,209,102,0.35);
+   background: rgba(255,209,102,0.08);
+}
+.badge.danger {
+   color: var(--danger);
+   border-color: rgba(255,109,109,0.35);
+   background: rgba(255,109,109,0.08);
+}
+.output-panel .panel-header {
+   align-items: center;
+}
+.output-actions {
+   display: flex;
+   gap: 8px;
+   flex-wrap: wrap;
+}
+.log {
+   min-height: 130px;
+   max-height: 260px;
+   overflow: auto;
+   border: 1px solid var(--border);
+   border-radius: 10px;
+   background: #0c0f15;
+   padding: 10px;
+   color: var(--muted);
+   font-family: var(--mono);
+   font-size: 12px;
+   line-height: 1.45;
+   white-space: pre-wrap;
+}
+.hidden-input {
+   display: none;
+}
+.small-btn {
+   min-height: 30px;
+   padding: 5px 9px;
+   font-size: 12px;
+}
+.danger-btn {
+   background: rgba(255,109,109,0.12);
+   border-color: rgba(255,109,109,0.35);
+}
+.danger-btn:hover {
+   background: rgba(255,109,109,0.20);
+   border-color: rgba(255,109,109,0.55);
+}
+.file-action-btn {
+   min-height: 26px;
+   padding: 3px 7px;
+   font-size: 11px;
+}
+@media (max-width: 980px) {
+   body {
+      padding: 10px;
+   }
+   .header {
+      flex-direction: column;
+   }
+   .version-box {
+      width: 100%;
+      text-align: left;
+   }
+   .grid {
+      grid-template-columns: 1fr;
+   }
+   .table-wrap {
+      max-height: 360px;
+   }
+}
+</style>
+</head>
+<body>
+<div class="app">
+   <header class="header">
+      <div>
+         <h1 class="title">LoTeK Local Userscript Builder</h1>
+         <div class="subtitle">Build one final single-file userscript from a local folder, manifest and separated source files.</div>
+      </div>
+      <div class="version-box">
+         v0.1.2<br>
+         2026-04-25<br>
+         Local HTML Tool
+      </div>
+   </header>
+
+   <main class="grid">
+      <section class="panel">
+         <div class="panel-header">
+            <div class="panel-title">Project Input</div>
+         </div>
+         <div class="panel-body stack">
+            <div class="row">
+               <button id="btnLoadFolder" type="button">Load Folder</button>
+               <button id="btnAddFiles" type="button">Add Files</button>
+            </div>
+            <div class="row">
+               <button id="btnReload" type="button" disabled>Reload Current Folder</button>
+               <button id="btnClear" type="button" class="danger-btn">Clear Project</button>
+            </div>
+            <input id="folderInput" class="hidden-input" type="file" webkitdirectory directory multiple>
+            <input id="fileInput" class="hidden-input" type="file" multiple>
+            <div id="dropZone" class="drop-zone">
+               Drop one project folder or project files here.<br>
+               Folder drops are read recursively when the browser provides entries.
+            </div>
+            <div class="note">Folder loading replaces the whole active project. Adding files only replaces or adds individual paths.</div>
+         </div>
+      </section>
+
+      <section class="main-right">
+         <section class="panel">
+            <div class="panel-header">
+               <div class="panel-title">Loaded Project Files</div>
+               <div class="file-tools">
+                  <button id="btnParseManifest" type="button" class="small-btn">Parse Manifest</button>
+                  <button id="btnGenerateManifest" type="button" class="small-btn">Generate Manifest</button>
+               </div>
+            </div>
+            <div class="panel-body stack">
+               <div id="projectStatus" class="stack"></div>
+               <div class="table-wrap">
+                  <table>
+                     <thead>
+                        <tr>
+                           <th>#</th>
+                           <th>Path</th>
+                           <th>Name</th>
+                           <th>Size</th>
+                           <th>Modified</th>
+                           <th>Status</th>
+                           <th>Action</th>
+                        </tr>
+                     </thead>
+                     <tbody id="fileTableBody"></tbody>
+                  </table>
+               </div>
+            </div>
+         </section>
+
+         <section class="panel">
+            <div class="panel-header">
+               <div class="panel-title">Build Options</div>
+            </div>
+            <div class="panel-body stack">
+               <label class="check-row">
+                  <input id="optShowEditor" type="checkbox" checked>
+                  <span>Show complete build output in editor window</span>
+               </label>
+               <label class="check-row">
+                  <input id="optDownload" type="checkbox" checked>
+                  <span>Download complete build output as .txt</span>
+               </label>
+               <label class="check-row">
+                  <input id="optIncludeMarkers" type="checkbox" checked>
+                  <span>Insert BUILD_INCLUDE_START / BUILD_INCLUDE_END markers</span>
+               </label>
+               <label class="check-row">
+                  <input id="optBuildHeader" type="checkbox" checked>
+                  <span>Insert generated build header comment</span>
+               </label>
+               <div class="row">
+                  <button id="btnBuild" type="button">Build Script</button>
+                  <button id="btnDownload" type="button" disabled>Download Current Output</button>
+               </div>
+               <div class="note">At least one output target must be selected: editor window or download.</div>
+            </div>
+         </section>
+      </section>
+   </main>
+
+   <section class="panel output-panel" style="margin-top:14px;">
+      <div class="panel-header">
+         <div class="panel-title">Build Output</div>
+         <div class="output-actions">
+            <button id="btnCopy" type="button" class="small-btn" disabled>Copy Output</button>
+            <button id="btnSelectOutput" type="button" class="small-btn" disabled>Select All</button>
+         </div>
+      </div>
+      <div class="panel-body stack">
+         <textarea id="outputEditor" spellcheck="false" placeholder="Build output appears here when the editor output option is enabled."></textarea>
+      </div>
+   </section>
+
+   <section class="panel" style="margin-top:14px;">
+      <div class="panel-header">
+         <div class="panel-title">Build Log</div>
+         <button id="btnClearLog" type="button" class="small-btn">Clear Log</button>
+      </div>
+      <div class="panel-body">
+         <div id="logNode" class="log"></div>
+      </div>
+   </section>
+</div>
+
+<script>
+(function () {
+   'use strict';
+
+   const SCRIPT_INFO = {
+      name: 'LoTeK Local Userscript Builder',
+      version: 'v0.1.2',
+      date: '2026-04-25',
+      description: 'Local browser build tool for single-file userscripts',
+      scope: 'Local HTML tool',
+   };
+
+   const DEFAULT_EXCLUDED_DIR_PREFIXES = [
+      'dist/',
+      'distribution/',
+      'changelog/',
+      'changelogs/',
+      'docs/',
+      'doc/',
+   ];
+
+   const DEFAULT_EXCLUDED_FILE_PATTERNS = [
+      /^project\.toml$/i,
+      /^readme(?:[-_.].*)?\.(?:md|txt)$/i,
+      /^agents?\.md$/i,
+      /^project-map(?:[-_.].*)?\.(?:md|txt)$/i,
+      /^project-map\.generated(?:[-_.].*)?\.(?:md|txt)$/i,
+   ];
+
+   const state = {
+      files: [],
+      fileMap: new Map(),
+      manifest: null,
+      manifestPath: '',
+      projectRootPrefix: '',
+      folderReloadProvider: null,
+      outputText: '',
+      outputFilename: 'userscript-build.txt',
+      logs: [],
+   };
+
+   const dom = {};
+
+   function boot() {
+      cacheElements();
+      bindEvents();
+      renderAll();
+      log('Ready. Load a project folder, add files, or drop a folder/files.');
+   }
+
+   function cacheElements() {
+      dom.btnLoadFolder = document.getElementById('btnLoadFolder');
+      dom.btnAddFiles = document.getElementById('btnAddFiles');
+      dom.btnReload = document.getElementById('btnReload');
+      dom.btnClear = document.getElementById('btnClear');
+      dom.btnParseManifest = document.getElementById('btnParseManifest');
+      dom.btnGenerateManifest = document.getElementById('btnGenerateManifest');
+      dom.btnBuild = document.getElementById('btnBuild');
+      dom.btnDownload = document.getElementById('btnDownload');
+      dom.btnCopy = document.getElementById('btnCopy');
+      dom.btnSelectOutput = document.getElementById('btnSelectOutput');
+      dom.btnClearLog = document.getElementById('btnClearLog');
+      dom.folderInput = document.getElementById('folderInput');
+      dom.fileInput = document.getElementById('fileInput');
+      dom.dropZone = document.getElementById('dropZone');
+      dom.projectStatus = document.getElementById('projectStatus');
+      dom.fileTableBody = document.getElementById('fileTableBody');
+      dom.outputEditor = document.getElementById('outputEditor');
+      dom.logNode = document.getElementById('logNode');
+      dom.optShowEditor = document.getElementById('optShowEditor');
+      dom.optDownload = document.getElementById('optDownload');
+      dom.optIncludeMarkers = document.getElementById('optIncludeMarkers');
+      dom.optBuildHeader = document.getElementById('optBuildHeader');
+   }
+
+   function bindEvents() {
+      dom.btnLoadFolder.addEventListener('click', handleLoadFolderClick);
+      dom.btnAddFiles.addEventListener('click', () => dom.fileInput.click());
+      dom.btnReload.addEventListener('click', reloadCurrentFolder);
+      dom.btnClear.addEventListener('click', clearProject);
+      dom.btnParseManifest.addEventListener('click', parseManifestFromLoadedFiles);
+      dom.btnGenerateManifest.addEventListener('click', generateManifestFromLoadedFiles);
+      dom.btnBuild.addEventListener('click', buildFromUi);
+      dom.btnDownload.addEventListener('click', () => downloadCurrentOutput());
+      dom.btnCopy.addEventListener('click', copyCurrentOutput);
+      dom.btnSelectOutput.addEventListener('click', selectOutputEditor);
+      dom.btnClearLog.addEventListener('click', clearLog);
+      dom.folderInput.addEventListener('change', () => handleFolderInput(dom.folderInput.files));
+      dom.fileInput.addEventListener('change', () => handleFileInput(dom.fileInput.files));
+      dom.fileTableBody.addEventListener('click', handleFileTableClick);
+      dom.optShowEditor.addEventListener('change', enforceOutputTargetSelection);
+      dom.optDownload.addEventListener('change', enforceOutputTargetSelection);
+      bindDropZone();
+   }
+
+   function bindDropZone() {
+      ['dragenter', 'dragover'].forEach(eventName => {
+         dom.dropZone.addEventListener(eventName, event => {
+            event.preventDefault();
+            event.stopPropagation();
+            dom.dropZone.classList.add('is-over');
+         });
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+         dom.dropZone.addEventListener(eventName, event => {
+            event.preventDefault();
+            event.stopPropagation();
+            dom.dropZone.classList.remove('is-over');
+         });
+      });
+
+      dom.dropZone.addEventListener('drop', async event => {
+         try {
+            const files = await readDroppedItems(event.dataTransfer);
+            if (files.length === 0) {
+               log('Drop did not provide readable files.');
+               return;
+            }
+
+            const looksLikeFolderDrop = files.some(item => item.source === 'FileSystemEntry');
+            if (looksLikeFolderDrop) {
+               setProjectFiles(files, { replace: true, source: 'drag-and-drop folder' });
+            } else {
+               setProjectFiles(files, { replace: false, source: 'drag-and-drop files' });
+            }
+         } catch (error) {
+            log(`Drop failed: ${error.message}`);
+         }
+      });
+   }
+
+   async function handleLoadFolderClick() {
+      if (typeof window.showDirectoryPicker === 'function') {
+         try {
+            const handle = await window.showDirectoryPicker({ mode: 'read' });
+            await loadFromDirectoryHandle(handle);
+            return;
+         } catch (error) {
+            if (error && error.name !== 'AbortError') {
+               log(`Native directory picker failed, using fallback: ${error.message}`);
+            }
+         }
+      }
+
+      dom.folderInput.value = '';
+      dom.folderInput.click();
+   }
+
+   async function loadFromDirectoryHandle(handle) {
+      const files = [];
+      await walkDirectoryHandle(handle, '', files);
+      state.folderReloadProvider = async () => loadFromDirectoryHandle(handle);
+      setProjectFiles(files, { replace: true, source: 'native directory picker' });
+   }
+
+   async function walkDirectoryHandle(dirHandle, prefix, output) {
+      for await (const [name, handle] of dirHandle.entries()) {
+         const relativePath = prefix ? `${prefix}/${name}` : name;
+         if (handle.kind === 'directory') {
+            await walkDirectoryHandle(handle, relativePath, output);
+            continue;
+         }
+         if (handle.kind === 'file') {
+            const file = await handle.getFile();
+            output.push(createLoadedFile(file, relativePath, 'DirectoryHandle'));
+         }
+      }
+   }
+
+   function handleFolderInput(fileList) {
+      const loaded = Array.from(fileList || []).map(file => {
+         const path = file.webkitRelativePath || file.name;
+         return createLoadedFile(file, path, 'webkitdirectory');
+      });
+      state.folderReloadProvider = null;
+      setProjectFiles(loaded, { replace: true, source: 'folder input' });
+      dom.folderInput.value = '';
+   }
+
+   function handleFileInput(fileList) {
+      const loaded = Array.from(fileList || []).map(file => createLoadedFile(file, file.webkitRelativePath || file.name, 'file input'));
+      setProjectFiles(loaded, { replace: false, source: 'manual file input' });
+      dom.fileInput.value = '';
+   }
+
+   async function readDroppedItems(dataTransfer) {
+      const items = Array.from(dataTransfer?.items || []);
+      const output = [];
+
+      if (items.length > 0 && typeof items[0].webkitGetAsEntry === 'function') {
+         for (const item of items) {
+            const entry = item.webkitGetAsEntry();
+            if (entry) {
+               await walkFileSystemEntry(entry, '', output);
+            }
+         }
+         return output;
+      }
+
+      return Array.from(dataTransfer?.files || []).map(file => createLoadedFile(file, file.webkitRelativePath || file.name, 'drop files'));
+   }
+
+   async function walkFileSystemEntry(entry, prefix, output) {
+      if (!entry) {
+         return;
+      }
+
+      const cleanName = String(entry.name || '').replace(/^\/+/, '');
+      const relativePath = prefix ? `${prefix}/${cleanName}` : cleanName;
+
+      if (entry.isFile) {
+         const file = await readFileSystemFile(entry);
+         output.push(createLoadedFile(file, relativePath, 'FileSystemEntry'));
+         return;
+      }
+
+      if (entry.isDirectory) {
+         const reader = entry.createReader();
+         const entries = await readAllDirectoryEntries(reader);
+         for (const child of entries) {
+            await walkFileSystemEntry(child, relativePath, output);
+         }
+      }
+   }
+
+   function readFileSystemFile(fileEntry) {
+      return new Promise((resolve, reject) => {
+         fileEntry.file(resolve, reject);
+      });
+   }
+
+   function readAllDirectoryEntries(reader) {
+      return new Promise((resolve, reject) => {
+         const output = [];
+         const readBatch = () => {
+            reader.readEntries(entries => {
+               if (!entries || entries.length === 0) {
+                  resolve(output);
+                  return;
+               }
+               output.push(...entries);
+               readBatch();
+            }, reject);
+         };
+         readBatch();
+      });
+   }
+
+   function handleFileTableClick(event) {
+      const button = event.target.closest('button[data-action="remove-file"]');
+      if (!button) {
+         return;
+      }
+      removeLoadedFile(button.dataset.fileId || '');
+   }
+
+   function removeLoadedFile(fileId) {
+      if (!fileId) {
+         return;
+      }
+      const removed = state.files.find(item => item.id === fileId);
+      if (!removed) {
+         return;
+      }
+      state.files = state.files.filter(item => item.id !== fileId);
+      state.fileMap = new Map(state.files.map(item => [item.path, item]));
+      detectProjectRootAndNormalizePaths();
+      parseManifestFromLoadedFiles({ silent: true });
+      state.outputText = '';
+      dom.outputEditor.value = '';
+      log(`Removed file: ${removed.internalPath || removed.path}`);
+      renderAll();
+   }
+
+   async function reloadCurrentFolder() {
+      if (typeof state.folderReloadProvider !== 'function') {
+         log('Reload is only available for native directory handles in this browser session. Use Load Folder again.');
+         return;
+      }
+      try {
+         await state.folderReloadProvider();
+      } catch (error) {
+         log(`Reload failed: ${error.message}`);
+      }
+   }
+
+   function createLoadedFile(file, relativePath, source) {
+      return {
+         id: `${Date.now()}_${Math.random().toString(36).slice(2)}`,
+         file,
+         path: normalizePath(relativePath || file.name),
+         internalPath: normalizePath(relativePath || file.name),
+         name: file.name,
+         size: file.size,
+         modified: file.lastModified || 0,
+         source,
+      };
+   }
+
+   function setProjectFiles(files, options = {}) {
+      const incoming = Array.isArray(files) ? files : [];
+      if (options.replace) {
+         state.files = [];
+         state.fileMap = new Map();
+         state.manifest = null;
+         state.manifestPath = '';
+         state.projectRootPrefix = '';
+         state.outputText = '';
+         state.outputFilename = 'userscript-build.txt';
+         dom.outputEditor.value = '';
+      }
+
+      incoming.forEach(fileInfo => {
+         const normalized = Object.assign({}, fileInfo, {
+            path: normalizePath(fileInfo.path),
+            internalPath: normalizePath(fileInfo.internalPath || fileInfo.path),
+         });
+         state.fileMap.set(normalized.path, normalized);
+      });
+
+      state.files = Array.from(state.fileMap.values()).sort((a, b) => a.path.localeCompare(b.path));
+      detectProjectRootAndNormalizePaths();
+      parseManifestFromLoadedFiles({ silent: true });
+      log(`${options.source || 'input'}: ${incoming.length} file(s) loaded. Project now has ${state.files.length} file(s).`);
+      renderAll();
+   }
+
+   function detectProjectRootAndNormalizePaths() {
+      const projectTomlCandidates = state.files
+         .map(item => item.path)
+         .filter(path => path.toLowerCase().endsWith('/project.toml') || path.toLowerCase() === 'project.toml')
+         .sort((a, b) => a.split('/').length - b.split('/').length);
+
+      if (projectTomlCandidates.length === 0) {
+         const sourceRootPrefix = detectProjectRootPrefixFromSourceDirectory();
+         state.projectRootPrefix = sourceRootPrefix;
+         state.files.forEach(item => {
+            item.internalPath = sourceRootPrefix && item.path.startsWith(sourceRootPrefix)
+               ? item.path.slice(sourceRootPrefix.length)
+               : item.path;
+         });
+         return;
+      }
+
+      const manifestPath = projectTomlCandidates[0];
+      const prefix = manifestPath.toLowerCase() === 'project.toml'
+         ? ''
+         : manifestPath.slice(0, -'project.toml'.length);
+
+      state.projectRootPrefix = prefix;
+      state.files.forEach(item => {
+         item.internalPath = prefix && item.path.startsWith(prefix)
+            ? item.path.slice(prefix.length)
+            : item.path;
+      });
+   }
+
+   function detectProjectRootPrefixFromSourceDirectory() {
+      const candidates = state.files
+         .map(item => normalizePath(item.path))
+         .filter(path => path.toLowerCase().includes('/src/') || path.toLowerCase().startsWith('src/'))
+         .map(path => {
+            const lowerPath = path.toLowerCase();
+            const index = lowerPath.indexOf('src/');
+            return index > 0 ? path.slice(0, index) : '';
+         })
+         .sort((a, b) => a.length - b.length);
+      return candidates[0] || '';
+   }
+
+   async function parseManifestFromLoadedFiles(options = {}) {
+      const manifestFile = findFileByInternalPath('project.toml');
+      if (!manifestFile) {
+         state.manifest = null;
+         state.manifestPath = '';
+         if (!options.silent) {
+            log('project.toml not found. Build requires a manifest.');
+         }
+         renderAll();
+         return null;
+      }
+
+      try {
+         const text = await manifestFile.file.text();
+         const manifest = parseSimpleToml(text);
+         state.manifest = normalizeManifest(manifest);
+         state.manifestPath = manifestFile.internalPath;
+         state.outputFilename = forceTxtFilename(state.manifest.output || buildFallbackOutputName());
+         if (!options.silent) {
+            log(`Manifest parsed: ${state.manifest.name || 'Unnamed project'} ${state.manifest.version || ''}`.trim());
+         }
+         renderAll();
+         return state.manifest;
+      } catch (error) {
+         state.manifest = null;
+         state.manifestPath = '';
+         log(`Manifest parse failed: ${error.message}`);
+         renderAll();
+         return null;
+      }
+   }
+
+   function generateManifestFromLoadedFiles() {
+      if (state.files.length === 0) {
+         log('Generate manifest failed: no files loaded.');
+         return null;
+      }
+
+      detectProjectRootAndNormalizePaths();
+
+      const sourceFiles = state.files
+         .filter(fileInfo => isGeneratedManifestSourceCandidate(fileInfo.internalPath))
+         .sort((a, b) => naturalCompare(a.internalPath, b.internalPath));
+
+      if (sourceFiles.length === 0) {
+         log('Generate manifest failed: no source files found in src/.');
+         return null;
+      }
+
+      const manifestFiles = sourceFiles.map(fileInfo => normalizePath(fileInfo.internalPath).replace(/^src\//i, ''));
+      const projectName = buildProjectNameFromRoot() || 'Userscript Project';
+      const slug = slugify(projectName);
+      const version = '0.1.0-build-test';
+      const output = `${slug}-v0.1.0-build-test.txt`;
+      const tomlText = buildGeneratedProjectToml(projectName, slug, version, output, manifestFiles);
+
+      try {
+         state.manifest = normalizeManifest(parseSimpleToml(tomlText));
+         state.manifestPath = 'project.toml (generated)';
+         state.outputFilename = forceTxtFilename(state.manifest.output || buildFallbackOutputName());
+         downloadText('project.toml.txt', tomlText);
+         log(`Generated project.toml from ${manifestFiles.length} src file(s). Downloaded as project.toml.txt; rename to project.toml in the project root.`);
+         renderAll();
+         return state.manifest;
+      } catch (error) {
+         log(`Generate manifest failed: ${error.message}`);
+         return null;
+      }
+   }
+
+   function isGeneratedManifestSourceCandidate(path) {
+      const normalized = normalizePath(path).toLowerCase();
+      if (!normalized.startsWith('src/')) {
+         return false;
+      }
+      if (isDefaultExcludedProjectFile(normalized)) {
+         return false;
+      }
+      return /\.(js|txt|css)$/i.test(normalized);
+   }
+
+   function buildGeneratedProjectToml(projectName, slug, version, output, manifestFiles) {
+      const fileLines = manifestFiles.map(path => `   "${path.replace(/"/g, '\\"')}",`);
+      return [
+         `name = "${projectName.replace(/"/g, '\\"')}"`,
+         `slug = "${slug}"`,
+         `version = "${version}"`,
+         `date = "${SCRIPT_INFO.date}"`,
+         `output = "${output}"`,
+         '',
+         '[build]',
+         'source_dir = "src"',
+         'output_dir = "dist"',
+         'newline = "lf"',
+         'insert_include_markers = true',
+         'recursive = true',
+         '',
+         'files = [',
+         ...fileLines,
+         ']',
+         '',
+         '[checks]',
+         'require_userscript_header = true',
+         'require_wrapper_start = true',
+         'require_wrapper_end = true',
+         'require_boot_call = true',
+         'warn_unlisted_files = true',
+         'warn_duplicate_names = true',
+         '',
+      ].join('\n');
+   }
+
+   function buildProjectNameFromRoot() {
+      const prefix = normalizePath(state.projectRootPrefix || '').replace(/\/$/, '');
+      if (!prefix) {
+         return '';
+      }
+      const parts = prefix.split('/').filter(Boolean);
+      const raw = parts[parts.length - 1] || '';
+      return raw
+         .replace(/[-_]+/g, ' ')
+         .replace(/\b\w/g, char => char.toUpperCase())
+         .trim();
+   }
+
+   function parseSimpleToml(text) {
+      const result = {};
+      const lines = normalizeText(text).split('\n');
+      let section = result;
+      let sectionName = '';
+      let index = 0;
+
+      while (index < lines.length) {
+         let line = stripTomlComment(lines[index]).trim();
+         index += 1;
+
+         if (!line) {
+            continue;
+         }
+
+         const sectionMatch = line.match(/^\[([A-Za-z0-9_.-]+)\]$/);
+         if (sectionMatch) {
+            sectionName = sectionMatch[1];
+            result[sectionName] = result[sectionName] && typeof result[sectionName] === 'object' ? result[sectionName] : {};
+            section = result[sectionName];
+            continue;
+         }
+
+         const keyMatch = line.match(/^([A-Za-z0-9_.-]+)\s*=\s*(.*)$/);
+         if (!keyMatch) {
+            continue;
+         }
+
+         const key = keyMatch[1];
+         let rawValue = keyMatch[2].trim();
+
+         if (rawValue === '[' || rawValue.startsWith('[') && !rawValue.includes(']')) {
+            const arrayLines = [];
+            if (rawValue !== '[') {
+               arrayLines.push(rawValue.replace(/^\[/, ''));
+            }
+            while (index < lines.length) {
+               const arrayLine = stripTomlComment(lines[index]);
+               index += 1;
+               if (arrayLine.includes(']')) {
+                  arrayLines.push(arrayLine.slice(0, arrayLine.indexOf(']')));
+                  break;
+               }
+               arrayLines.push(arrayLine);
+            }
+            section[key] = parseTomlArray(arrayLines.join('\n'));
+            continue;
+         }
+
+         section[key] = parseTomlValue(rawValue);
+      }
+
+      return result;
+   }
+
+   function stripTomlComment(line) {
+      let inString = false;
+      let quote = '';
+      for (let index = 0; index < line.length; index += 1) {
+         const char = line[index];
+         const previous = line[index - 1];
+         if ((char === '"' || char === "'") && previous !== '\\') {
+            if (!inString) {
+               inString = true;
+               quote = char;
+            } else if (quote === char) {
+               inString = false;
+               quote = '';
+            }
+         }
+         if (char === '#' && !inString) {
+            return line.slice(0, index);
+         }
+      }
+      return line;
+   }
+
+   function parseTomlValue(rawValue) {
+      const value = rawValue.trim().replace(/,$/, '').trim();
+      if (value.startsWith('[') && value.endsWith(']')) {
+         return parseTomlArray(value.slice(1, -1));
+      }
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+         return value.slice(1, -1);
+      }
+      if (value === 'true') {
+         return true;
+      }
+      if (value === 'false') {
+         return false;
+      }
+      if (/^-?\d+(\.\d+)?$/.test(value)) {
+         return Number(value);
+      }
+      return value;
+   }
+
+   function parseTomlArray(rawText) {
+      const values = [];
+      const text = String(rawText || '');
+      const regex = /"((?:\\.|[^"])*)"|'((?:\\.|[^'])*)'|([^,\s][^,]*)/g;
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+         const rawValue = match[1] ?? match[2] ?? match[3] ?? '';
+         const cleaned = String(rawValue).trim().replace(/,$/, '').trim();
+         if (cleaned) {
+            values.push(cleaned.replace(/\\"/g, '"'));
+         }
+      }
+      return values;
+   }
+
+   function normalizeManifest(raw) {
+      const build = raw.build && typeof raw.build === 'object' ? raw.build : {};
+      return {
+         name: String(raw.name || '').trim(),
+         slug: String(raw.slug || '').trim(),
+         version: String(raw.version || '').trim(),
+         date: String(raw.date || '').trim(),
+         output: String(raw.output || '').trim(),
+         build: {
+            source_dir: normalizeDirectoryName(build.source_dir || 'src'),
+            output_dir: normalizeDirectoryName(build.output_dir || 'dist'),
+            newline: String(build.newline || 'lf').toLowerCase() === 'crlf' ? 'crlf' : 'lf',
+            recursive: build.recursive !== false,
+            insert_include_markers: build.insert_include_markers !== false,
+            files: Array.isArray(build.files) ? build.files.map(normalizePath).filter(Boolean) : [],
+         },
+         checks: raw.checks && typeof raw.checks === 'object' ? raw.checks : {},
+      };
+   }
+
+   async function buildFromUi() {
+      enforceOutputTargetSelection();
+      if (!dom.optShowEditor.checked && !dom.optDownload.checked) {
+         log('Build blocked: select editor output, download output, or both.');
+         return;
+      }
+
+      const manifest = state.manifest || await parseManifestFromLoadedFiles({ silent: true });
+      if (!manifest) {
+         log('Build failed: project.toml is required.');
+         renderAll();
+         return;
+      }
+
+      try {
+         const result = await buildScript(manifest);
+         state.outputText = result.text;
+         state.outputFilename = forceTxtFilename(result.filename);
+
+         if (dom.optShowEditor.checked) {
+            dom.outputEditor.value = state.outputText;
+         } else {
+            dom.outputEditor.value = '';
+         }
+
+         if (dom.optDownload.checked) {
+            downloadText(state.outputFilename, state.outputText);
+         }
+
+         log(`Build complete: ${result.includedCount} source file(s), ${formatBytes(state.outputText.length)} output, ${state.outputFilename}`);
+         result.warnings.forEach(warning => log(`Warning: ${warning}`));
+         renderAll();
+      } catch (error) {
+         log(`Build failed: ${error.message}`);
+         renderAll();
+      }
+   }
+
+   async function buildScript(manifest) {
+      const warnings = [];
+      const manifestFiles = manifest.build.files || [];
+
+      if (manifestFiles.length === 0) {
+         throw new Error('build.files is empty or missing in project.toml');
+      }
+
+      const resolvedFiles = manifestFiles.map(path => ({
+         manifestPath: normalizePath(path),
+         fileInfo: findSourceFileByManifestPath(path, manifest),
+      }));
+
+      const missing = resolvedFiles
+         .filter(item => !item.fileInfo)
+         .map(item => item.manifestPath);
+      if (missing.length > 0) {
+         throw new Error(`Missing manifest file(s): ${missing.join(', ')}`);
+      }
+
+      const chunks = [];
+      if (dom.optBuildHeader.checked) {
+         chunks.push(buildGeneratedHeader(manifest, manifestFiles.length));
+      }
+
+      for (const item of resolvedFiles) {
+         const fileInfo = item.fileInfo;
+         const displayPath = fileInfo.internalPath || item.manifestPath;
+         const content = normalizeText(await fileInfo.file.text()).replace(/^\uFEFF/, '').trimEnd();
+
+         if (dom.optIncludeMarkers.checked && manifest.build.insert_include_markers !== false) {
+            chunks.push(buildIncludeStart(displayPath));
+         }
+         chunks.push(content);
+         if (dom.optIncludeMarkers.checked && manifest.build.insert_include_markers !== false) {
+            chunks.push(buildIncludeEnd(displayPath));
+         }
+      }
+
+      const outputText = normalizeText(chunks.join('\n\n')).replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
+      runBuildChecks(outputText, manifest, warnings);
+
+      const newline = manifest.build.newline === 'crlf' ? '\r\n' : '\n';
+      return {
+         text: newline === '\n' ? outputText : outputText.replace(/\n/g, '\r\n'),
+         filename: forceTxtFilename(manifest.output || buildFallbackOutputName()),
+         includedCount: manifestFiles.length,
+         warnings,
+      };
+   }
+
+   function runBuildChecks(outputText, manifest, warnings) {
+      if (manifest.checks.require_userscript_header !== false && !/\/\/\s*==UserScript==/.test(outputText)) {
+         warnings.push('Userscript header not found.');
+      }
+      if (manifest.checks.require_boot_call !== false && !/\bboot\s*\(\s*\)\s*;/.test(outputText)) {
+         warnings.push('boot(); call not found.');
+      }
+      if (manifest.checks.require_wrapper_start !== false && !/\(function\s*\(\)\s*\{/.test(outputText)) {
+         warnings.push('IIFE wrapper start not found.');
+      }
+      if (manifest.checks.require_wrapper_end !== false && !hasIifeWrapperEnd(outputText)) {
+         warnings.push('IIFE wrapper end not found near end of output.');
+      }
+      if (manifest.checks.warn_unlisted_files !== false) {
+         const unlisted = getUnlistedSourceFiles(manifest);
+         if (unlisted.length > 0) {
+            warnings.push(`${unlisted.length} source file(s) are not listed in build.files.`);
+         }
+      }
+      const duplicates = findDuplicateInternalPaths();
+      if (manifest.checks.warn_duplicate_names !== false && duplicates.length > 0) {
+         warnings.push(`Duplicate internal path(s): ${duplicates.join(', ')}`);
+      }
+   }
+
+   function hasIifeWrapperEnd(outputText) {
+      const lines = String(outputText || '')
+         .split('\n')
+         .map(line => line.trim())
+         .filter(Boolean);
+
+      for (let index = lines.length - 1; index >= 0; index -= 1) {
+         const line = lines[index];
+
+         if (isBuildMarkerLine(line)) {
+            continue;
+         }
+
+         return /\}\)\s*\(\s*\)\s*;?$/.test(line);
+      }
+
+      return false;
+   }
+
+   function isBuildMarkerLine(line) {
+      const text = String(line || '').trim();
+      return /^\/\/\s*=+$/.test(text) || /^\/\/\s*BUILD_INCLUDE_(START|END):/.test(text);
+   }
+
+   function buildGeneratedHeader(manifest, fileCount) {
+      return [
+         '/*',
+         `   Built by: ${SCRIPT_INFO.name}`,
+         `   Builder Version: ${SCRIPT_INFO.version}`,
+         `   Build Time: ${new Date().toISOString()}`,
+         `   Project: ${manifest.name || 'Unnamed project'}`,
+         `   Version: ${manifest.version || 'unknown'}`,
+         `   Source Files: ${fileCount}`,
+         '*/',
+      ].join('\n');
+   }
+
+   function buildIncludeStart(path) {
+      return [
+         '// ============================================================================',
+         `// BUILD_INCLUDE_START: ${path}`,
+         '// ============================================================================',
+      ].join('\n');
+   }
+
+   function buildIncludeEnd(path) {
+      return [
+         '// ============================================================================',
+         `// BUILD_INCLUDE_END: ${path}`,
+         '// ============================================================================',
+      ].join('\n');
+   }
+
+   function findFileByInternalPath(path) {
+      const wanted = normalizePath(path).toLowerCase();
+      return state.files.find(item => normalizePath(item.internalPath).toLowerCase() === wanted) || null;
+   }
+
+   function findSourceFileByManifestPath(path, manifest) {
+      const directPath = normalizePath(path);
+      const sourceDir = normalizeDirectoryName(manifest?.build?.source_dir || 'src');
+      const sourcePath = directPath.startsWith(`${sourceDir}/`)
+         ? directPath
+         : normalizePath(`${sourceDir}/${directPath}`);
+
+      return findFileByInternalPath(directPath) || findFileByInternalPath(sourcePath);
+   }
+
+   function buildManifestInternalPathSet(manifest) {
+      const sourceDir = normalizeDirectoryName(manifest?.build?.source_dir || 'src').toLowerCase();
+      const output = new Set();
+      (manifest?.build?.files || []).forEach(path => {
+         const directPath = normalizePath(path).toLowerCase();
+         const sourcePath = directPath.startsWith(`${sourceDir}/`)
+            ? directPath
+            : normalizePath(`${sourceDir}/${directPath}`).toLowerCase();
+         output.add(directPath);
+         output.add(sourcePath);
+      });
+      return output;
+   }
+
+   function isDefaultExcludedProjectFile(path) {
+      const normalized = normalizePath(path).toLowerCase();
+      const fileName = normalized.split('/').pop() || '';
+      if (DEFAULT_EXCLUDED_DIR_PREFIXES.some(prefix => normalized.startsWith(prefix))) {
+         return true;
+      }
+      return DEFAULT_EXCLUDED_FILE_PATTERNS.some(pattern => pattern.test(fileName));
+   }
+
+   function getManifestStatusForFile(fileInfo) {
+      const path = normalizePath(fileInfo.internalPath).toLowerCase();
+      if (path === 'project.toml') {
+         return { label: 'manifest', kind: 'ok' };
+      }
+      if (isDefaultExcludedProjectFile(path)) {
+         return { label: 'ignored', kind: '' };
+      }
+      if (!state.manifest) {
+         return { label: 'loaded', kind: '' };
+      }
+      const manifestSet = buildManifestInternalPathSet(state.manifest);
+      if (manifestSet.has(path)) {
+         return { label: 'include', kind: 'ok' };
+      }
+      if (isLikelySourceFile(fileInfo.internalPath, state.manifest)) {
+         return { label: 'unlisted', kind: 'warn' };
+      }
+      return { label: 'asset', kind: '' };
+   }
+
+   function isLikelySourceFile(path, manifest) {
+      const normalized = normalizePath(path).toLowerCase();
+      const sourceDir = normalizeDirectoryName(manifest?.build?.source_dir || 'src').toLowerCase();
+      if (isDefaultExcludedProjectFile(normalized)) {
+         return false;
+      }
+      return normalized.startsWith(`${sourceDir}/`) && /\.(js|txt|css|json|toml|md)$/i.test(normalized);
+   }
+
+   function getUnlistedSourceFiles(manifest) {
+      const manifestSet = buildManifestInternalPathSet(manifest);
+      return state.files
+         .filter(fileInfo => isLikelySourceFile(fileInfo.internalPath, manifest))
+         .filter(fileInfo => !manifestSet.has(normalizePath(fileInfo.internalPath).toLowerCase()))
+         .map(fileInfo => fileInfo.internalPath);
+   }
+
+   function findDuplicateInternalPaths() {
+      const counts = new Map();
+      state.files.forEach(fileInfo => {
+         const key = normalizePath(fileInfo.internalPath).toLowerCase();
+         counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      return Array.from(counts.entries()).filter(([, count]) => count > 1).map(([path]) => path);
+   }
+
+   function clearProject() {
+      state.files = [];
+      state.fileMap = new Map();
+      state.manifest = null;
+      state.manifestPath = '';
+      state.projectRootPrefix = '';
+      state.folderReloadProvider = null;
+      state.outputText = '';
+      state.outputFilename = 'userscript-build.txt';
+      dom.outputEditor.value = '';
+      log('Project cleared.');
+      renderAll();
+   }
+
+   function enforceOutputTargetSelection() {
+      if (!dom.optShowEditor.checked && !dom.optDownload.checked) {
+         dom.optShowEditor.checked = true;
+         log('Editor output re-enabled because at least one output target is required.');
+      }
+   }
+
+   async function copyCurrentOutput() {
+      if (!state.outputText) {
+         log('Nothing to copy. Build first.');
+         return;
+      }
+      try {
+         if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(state.outputText);
+         } else {
+            dom.outputEditor.value = state.outputText;
+            selectOutputEditor();
+            document.execCommand('copy');
+         }
+         log('Output copied to clipboard.');
+      } catch (error) {
+         dom.outputEditor.value = state.outputText;
+         selectOutputEditor();
+         log('Clipboard API failed. Output selected; copy manually with Ctrl+C.');
+      }
+   }
+
+   function selectOutputEditor() {
+      if (!state.outputText && !dom.outputEditor.value) {
+         return;
+      }
+      if (!dom.outputEditor.value) {
+         dom.outputEditor.value = state.outputText;
+      }
+      dom.outputEditor.focus();
+      dom.outputEditor.select();
+   }
+
+   function downloadCurrentOutput() {
+      if (!state.outputText) {
+         log('Nothing to download. Build first.');
+         return;
+      }
+      downloadText(state.outputFilename, state.outputText);
+      log(`Downloaded current output: ${state.outputFilename}`);
+   }
+
+   function downloadText(filename, text) {
+      const blob = new Blob([String(text || '')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = forceTxtFilename(filename || 'userscript-build.txt');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+   }
+
+   function renderAll() {
+      renderProjectStatus();
+      renderFileTable();
+      renderButtons();
+   }
+
+   function renderProjectStatus() {
+      const manifest = state.manifest;
+      const rows = [
+         ['Project', manifest?.name || 'No project.toml loaded'],
+         ['Version', manifest?.version || '-'],
+         ['Output', state.outputFilename || '-'],
+         ['Root', state.projectRootPrefix || '(current selection root)'],
+         ['Files', `${state.files.length} loaded`],
+         ['Manifest files', manifest ? `${manifest.build.files.length} listed` : '-'],
+      ];
+
+      dom.projectStatus.innerHTML = rows.map(([key, value]) => {
+         return `<div class="status-line"><div class="status-key">${escapeHtml(key)}</div><div class="status-value">${escapeHtml(value)}</div></div>`;
+      }).join('');
+   }
+
+   function renderFileTable() {
+      if (state.files.length === 0) {
+         dom.fileTableBody.innerHTML = '<tr><td colspan="7" class="note">No files loaded.</td></tr>';
+         return;
+      }
+
+      dom.fileTableBody.innerHTML = state.files.map((fileInfo, index) => {
+         const status = getManifestStatusForFile(fileInfo);
+         const displayPath = fileInfo.internalPath || fileInfo.path;
+         return [
+            '<tr>',
+            `<td class="mono">${index + 1}</td>`,
+            `<td class="path-cell mono">${escapeHtml(displayPath)}</td>`,
+            `<td>${escapeHtml(fileInfo.name)}</td>`,
+            `<td class="mono">${formatBytes(fileInfo.size)}</td>`,
+            `<td class="mono">${formatDate(fileInfo.modified)}</td>`,
+            `<td><span class="badge ${escapeHtml(status.kind)}">${escapeHtml(status.label)}</span></td>`,
+            `<td><button type="button" class="small-btn file-action-btn danger-btn" data-action="remove-file" data-file-id="${escapeHtml(fileInfo.id)}">Remove</button></td>`,
+            '</tr>',
+         ].join('');
+      }).join('');
+   }
+
+   function renderButtons() {
+      const hasOutput = !!state.outputText;
+      const hasFiles = state.files.length > 0;
+      dom.btnParseManifest.disabled = !hasFiles;
+      dom.btnGenerateManifest.disabled = !hasFiles;
+      dom.btnBuild.disabled = !hasFiles;
+      dom.btnDownload.disabled = !hasOutput;
+      dom.btnCopy.disabled = !hasOutput;
+      dom.btnSelectOutput.disabled = !hasOutput && !dom.outputEditor.value;
+      dom.btnReload.disabled = typeof state.folderReloadProvider !== 'function';
+   }
+
+   function log(message) {
+      const now = new Date();
+      const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map(value => String(value).padStart(2, '0')).join(':');
+      state.logs.push(`[${time}] ${String(message || '')}`);
+      while (state.logs.length > 260) {
+         state.logs.shift();
+      }
+      dom.logNode.textContent = state.logs.join('\n');
+      dom.logNode.scrollTop = dom.logNode.scrollHeight;
+   }
+
+   function clearLog() {
+      state.logs = [];
+      dom.logNode.textContent = '';
+   }
+
+   function buildFallbackOutputName() {
+      const manifest = state.manifest || {};
+      const slug = manifest.slug || slugify(manifest.name || 'userscript-build');
+      const version = manifest.version ? `-${manifest.version.replace(/^v/i, 'v')}` : '';
+      return `${slug}${version}.txt`;
+   }
+
+   function forceTxtFilename(filename) {
+      const safe = String(filename || 'userscript-build.txt').trim() || 'userscript-build.txt';
+      if (/\.txt$/i.test(safe)) {
+         return safe;
+      }
+      return safe.replace(/\.[^.\/\\]+$/i, '') + '.txt';
+   }
+
+   function slugify(text) {
+      return String(text || '')
+         .toLowerCase()
+         .replace(/[^a-z0-9]+/g, '-')
+         .replace(/^-+|-+$/g, '') || 'userscript-build';
+   }
+
+   function normalizePath(path) {
+      return String(path || '').replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/+/g, '/');
+   }
+
+   function normalizeDirectoryName(path) {
+      return normalizePath(path).replace(/\/+$/, '') || 'src';
+   }
+
+   function normalizeText(text) {
+      return String(text ?? '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+   }
+
+   function naturalCompare(a, b) {
+      return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+   }
+
+   function formatBytes(bytes) {
+      const value = Number(bytes) || 0;
+      if (value < 1024) {
+         return `${value} B`;
+      }
+      if (value < 1024 * 1024) {
+         return `${(value / 1024).toFixed(1)} KB`;
+      }
+      return `${(value / 1024 / 1024).toFixed(2)} MB`;
+   }
+
+   function formatDate(timestamp) {
+      if (!timestamp) {
+         return '-';
+      }
+      const date = new Date(timestamp);
+      if (Number.isNaN(date.getTime())) {
+         return '-';
+      }
+      const yyyy = date.getFullYear();
+      const mm = String(date.getMonth() + 1).padStart(2, '0');
+      const dd = String(date.getDate()).padStart(2, '0');
+      const hh = String(date.getHours()).padStart(2, '0');
+      const mi = String(date.getMinutes()).padStart(2, '0');
+      const ss = String(date.getSeconds()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+   }
+
+   function escapeHtml(text) {
+      return String(text ?? '')
+         .replace(/&/g, '&amp;')
+         .replace(/</g, '&lt;')
+         .replace(/>/g, '&gt;')
+         .replace(/"/g, '&quot;')
+         .replace(/'/g, '&#39;');
+   }
+
+   boot();
+})();
+</script>
+</body>
+</html>
